@@ -1,5 +1,21 @@
 # Release Notes for The Matrix Code Generator 1.x
 
+## Unreleased
+
+### Added
+
+- Added an options menu, toggled with `/`, for speed, glyph changes, gaps, highlights, trail length, glyph size, colors, glow, highlight glow, and the pixel texture. Settings are saved in the browser.
+- Added color presets.
+- The code now adapts to screen resize and to high-density displays.
+
+### Changed
+
+- Rendering moved from 2D canvas to WebGL2, with the glow done in a shader instead of CSS filters.
+- Speed no longer depends on the refresh rate of the display.
+- Glyphs are no longer tiled. Every glyph on screen is unique.
+- Settings were consolidated. `reduceFramerate`, `tileGlyphsX`, `tileGlyphsY`, `streamSpeedBoost`, and the stream jumper settings were removed.
+- Switched the build from webpack to Vite. The scripts are now `dev`, `build`, and `preview`.
+
 ## [1.1.0] - 2020-06-24
 
 ### Added

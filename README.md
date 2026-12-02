@@ -10,47 +10,50 @@ Feel free to copy, adapt, use in fan films, whatever you want. If you happen to 
 **Demo:** [matrix-code.mlathrom.com](https://matrix-code.mlathrom.com)
 
 ## Requirements
-- Node.js
+- Node.js 20.19+ or 22.12+
 - NPM
+- A browser with WebGL2
 
 ## Installation
 To get it running quick, run the following.
 ```console
 npm install
-npm run serve
+npm run dev
 ```
+
+| Script | Description |
+|--------|-------------|
+| **`npm run dev`** | Start the Vite dev server. |
+| **`npm run build`** | Build the site to `dist`. |
+| **`npm run preview`** | Serve the built site locally. |
 
 ## Controls
 | Control | Keybinding | Description |
 |---------|------------|-------------|
-| **Toggle HUD** | `c` | show/hide control HUD |
+| **Toggle options** | `/` | show/hide the options menu (`Esc` also closes it) |
+| **Toggle HUD** | `c` | show/hide the frame rate HUD |
 
 ## Settings
-This is pretty configurable. You can change the color, font, glyphs used. The defaults are set to look as Matrixy as possible.
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| **`nullStreamDensity`** | `{Number}` | `4` | Controls the amount of null streams. |
-| **`nullStreamLengthMin`** | `{Number}` | `1` | Minimum block length of null streams. |
-| **`nullStreamLengthMax`** | `{Number}`  | `42` | Minimum block length of null streams. |
-| **`streamSpeedMin`** | `{Number}`  | `1` | Minimum speed of streams. |
-| **`streamSpeedMax`** | `{Number}`  | `20` | Maximum speed of streams. |
-| **`streamSpeedRandom`** | `{Boolean}`  | `true` | Randomizes the speed at which streams move. Streams can change speed during life. |
-| **`streamSpeedRandomHalf`** | `{Boolean}`  | `false` | Give half of the streams random changing speed, and the other half consistent. |
-| **`streamSpeedBoost`** | `{Number}`  | `0` | Increases the "blocks per frame" speed of streams. |
-| **`streamJumperMin`** | `{Number}`  | `0` | Minimum number of highlighted glyphs that make quick jumps. |
-| **`streamJumperMax`** | `{Number}`  | `0` | Miximum number of highlighted glyphs that make quick jumps. |
-| **`glyphSpeedMin`** | `{Number}`  | `5` | Minimum transition speed of glyphs. |
-| **`glyphSpeedMax`** | `{Number}`  | `50` | Maximum transition speed of glyphs. |
-| **`glyphTransitionRandom`** | `{Boolean}`  | `true` | Randomizes the time and speed at which glyphs change. |
-| **`highlightGlyphDensity`** | `{Number}`  | `2` | Controls the density of highlighted glyphs |
-| **`glyphOpacityMin`** | `{Number}`  | `0.5` | Maximum opacity of glyphs. |
-| **`glyphOpacityMax`** | `{Number}`  | `1` | Maximum opacity of glyphs. |
-| **`reduceFrameRate`** | `{Number}`  | `1` | Maximum opacity of glyphs. |
-| **`colors.default`** | `{Number}`  | `2` | Reduces the rate at which new a new frame are drawn. |
-| **`colors.highlight`** | `{String}`  | `'rgba(200, 255, 215, 1)'` | Color of highlight glyphs. |
-| **`glyphs`** | `{String}`  | `'qwertyuiopasdfghjklzxcvbnm.:"*<>\|123457890-_=+QWERTYUIOP '` | String of glyphs to use. |
-| **`fontSize`** | `{Number}`  | `14` | Font size of glyphs. |
-| **`fontFace`** | `{String}`  | `'matrix-code'` | Font face of glyphs. |
+Everything in the options menu is saved in the browser and restored on the next visit. The defaults are set to look as Matrixy as possible, and live in `src/settings.js`.
+| Setting | Menu | Type | Default | Description |
+|---------|------|------|---------|-------------|
+| **`speed`** | Speed | `{Number}` | `1` | Multiplier on the speed of the code. `1` is 20 steps per second on any display. |
+| **`glyphRate`** | Glyph changes | `{Number}` | `1` | Multiplier on how often glyphs change. |
+| **`nullStreamDensity`** | Gaps | `{Number}` | `4` | Number of null streams per column. More null streams means less code. |
+| **`highlightDensity`** | Highlights | `{Number}` | `0.17` | Fraction of streams led by a highlighted glyph. |
+| **`trailLength`** | Trail length | `{Number}` | `1` | Multiplier on the length of the runs of code. Higher values shorten the null streams, so the code runs longer and fills more of the screen. |
+| **`fontSize`** | Glyph size | `{Number}` | `14` | Font size of glyphs. |
+| **`codeColor`** | Code | `{String}` | `'#3fff6a'` | Color of glyphs. |
+| **`highlightColor`** | Highlight | `{String}` | `'#c8ffd7'` | Color of highlight glyphs. |
+| **`glowColor`** | Glow | `{String}` | `'#0aff46'` | Color of the wide outer glow. |
+| **`glowInnerColor`** | Glow | `{String}` | `'#0aff93'` | Color of the tight inner glow. The menu sets both glow colors together. |
+| **`glowIntensity`** | Glow | `{Number}` | `1` | Strength of the glow. `0` turns it off. |
+| **`glowSize`** | Glow size | `{Number}` | `1` | Multiplier on the spread of the glow. |
+| **`highlightGlowColor`** | Highlight glow | `{String}` | `'#0aff46'` | Color of the glow around highlight glyphs. |
+| **`highlightGlowIntensity`** | Highlight glow | `{Number}` | `1` | Strength of the glow around highlight glyphs, as a multiplier on `glowIntensity`. |
+| **`screenTextureOpacity`** | Pixel texture | `{Number}` | `1` | Opacity of the pixelation overlay. `0` turns it off. |
+
+The color swatches in the menu are presets, defined in `src/settings.js` along with the glyphs and font face. Stream lengths and speed ranges are constants at the top of `src/simulation.js`.
 
 ## Details
 ### Glyphs
@@ -59,8 +62,11 @@ The glyphs were built in Adobe Illustrator using screenshots from the first film
 ### Streams
 The streaming effect actually works in reverse. You're not seeing streams of code over empty space, it's streams of empty space over code. This turned out to be the simplest implementation.
 
+### Rendering
+The code is drawn with WebGL2. The glyphs are drawn once into a texture atlas, and the state of every cell (glyph, opacity, highlight) is uploaded as a small texture each step. A fragment shader does the rest, so the cost barely changes with the size of the screen. Nothing is redrawn between steps.
+
 ### Glowing
-Canvas filters completely kill performance, so the glow is generated by applying a CSS drop-shadow filter to the canvas.
+The glow started out as two CSS drop-shadow filters on the canvas, which was the most expensive part of every frame. It's now done in the shader: the glyphs are blurred at a fraction of the screen resolution and added back in, tuned to match the original filters.
 
 ### Pixelation
 There is a pixelation overlay to give the code texture. This just a low-opacity linear-gradient that creates a small checkered pattern.
@@ -72,7 +78,7 @@ Some of the screen accuracy was incidental. Turns out the way HTML canvas draws 
 I'll probably tinker with this some more, but I have no specific plans. Here's a list of features I'd like to add if I get the time:
 - [x] Improve performance.
 - [ ] Change direction of stream.
-- [ ] Adapt to screen resize.
+- [x] Adapt to screen resize.
 - [ ] Brighter highlighted glyphs. (tough to do because of the stream clearing)
 - [x] Add frame rate counter.
-- [ ] Add controls for code settings.
+- [x] Add controls for code settings.
